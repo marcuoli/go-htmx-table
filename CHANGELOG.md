@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Align the canonical module/build requirement with current stable Go 1.27.4 and remove its redundant toolchain suggestion.
+- Assess Go 1.27's default JSON v2 implementation while retaining the existing encoding/json API; document pending contract checks before a direct v2 API migration.
+
+- Align the canonical module/build requirement with current stable Go 1.27.5 and remove its redundant toolchain suggestion.
 - Separately document independently verified source compatibility in README badges/text; refresh the official dependency/tool and major-version audit.
 
 ## 0.2.1+20261117.26
