@@ -2,9 +2,8 @@
 
 Issue: [#29](https://github.com/marcuoli/go-htmx-table/issues/29). Static review:
 2026-12-29. The module/build requirement is Go 1.27.5; dependency versions and
-checksums are unchanged. This records source inspection, not a passing runtime
-qualification. Tests, builds, generators, scanners and behavioral probes remain
-pending for this candidate.
+checksums are unchanged. Compiler qualification passed as recorded below.
+Direct v2 API migration and its behavioral comparisons remain deferred.
 
 ## Decision and official status
 
@@ -38,7 +37,7 @@ the v2 implementation.
 | --- | --- | --- |
 | `scripts/module-version/main.go`, release planning | `json.Encoder.Encode` writes one compact object followed by a newline. Tagged string fields are `previous`, `bump`, `tag`, `version`, in declaration order. Inputs are validated flags, not JSON. Full version/date/PR text comes from the pinned go-versioning SDK. | Preserve field names, values, order, escaping and newline. Retain v1 API. |
 | Same command, `-build-info` | Encodes the SDK's `versioning.Info`: required `version`, `commit`, `build_time`; `overall_build_number` and `build_counter_id` use `omitempty`. Zero/empty counter identity means no known reservation. | Preserve empty required strings and omission of unknown counter fields; preserve positive `uint64` values and their authority ID. The query must not allocate a counter. |
-| `scripts/module-version/main_test.go` | Uses `encoding/json.Unmarshal` into typed structs. Existing assertions cover selected values and invalid plans; the unallocated-counter assertion does not distinguish an omitted field from an explicit numeric zero. | Retain current tests; byte-level and field-presence comparisons are still needed before an API migration. Static inspection is not a fresh test result. |
+| `scripts/module-version/main_test.go` | Uses `encoding/json.Unmarshal` into typed structs. Existing assertions cover selected values and invalid plans; the unallocated-counter assertion does not distinguish an omitted field from an explicit numeric zero. | Retain current tests; byte-level and field-presence comparisons are still needed before an API migration. The existing suite passes; it does not establish v2 API equivalence. |
 | Table components and `queryutil` | No first-party JSON encoder/decoder calls were found in handwritten Go, the six `.templ` owners, or their six generated Go files. No first-party custom JSON methods or alternate build-tag JSON implementations were found. | No import migration or template regeneration is needed for this assessment. Dependencies' internal behavior remains part of later application qualification. |
 | `scripts/build-module-version.ps1` | Writes strict `request.json` using `ConvertTo-Json` and captures the pinned SDK CLI's strict `allocation.json` and `counter-check.json`. SDK allocation, linker flags and build operations are separate from this command's planner output. | Preserve machine-readable JSON and the allocation workflow. Do not convert protocol files to JSONC. |
 | Pinned go-versioning SDK | `Info` owns metadata tags. The SDK owns persisted counter authority, receipts and journals; its ledger decoder rejects unknown fields. These formats are not first-party application config. | No SDK API/schema changes. Future qualification uses isolated synthetic data and the owning SDK's checks; never migrate a live authority as a JSON experiment. |
@@ -61,10 +60,29 @@ including SDK storage or test helpers; such changes need their own scope and
 fixtures. Existing validation errors go to stderr and return failure; writer
 errors propagate. No exact standard-library error-text guarantee is added.
 
-## Pending qualification
+## Compiler qualification
 
-The following checks are required when execution is authorized. None was run
-for this candidate during the static assessment.
+On 2026-12-29, the exact Go 1.27.5 compiler passed:
+
+- Windows amd64 and 386, CGO disabled: 52 tests each, no failures or skips.
+- Linux amd64, CGO enabled: 51 tests under the race detector. The PowerShell
+  wrapper test was skipped because PowerShell is absent from the Linux image;
+  that test passed on both Windows targets.
+- Vet, module verification, helper compilation and compiler metadata checks
+  on Windows and Linux; template regeneration produced identical Git content.
+- Source and helper-binary govulncheck v1.11.0 scans on both platforms:
+  zero findings, with scanners built using Go 1.27.5.
+
+Both platforms used `GOTOOLCHAIN=local`, `GOWORK=off` and no experiment override.
+Native Linux qualification used the official Go 1.27.5 Bookworm image pinned
+to digest `sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f`.
+The v1 compatibility API and SDK schemas were unchanged. These results do not
+prove compatibility of a direct v2 API migration.
+
+## Migration acceptance matrix
+
+Existing-behavior qualification above is complete for the compiler update.
+The additional comparisons below remain required before a direct v2 API migration.
 
 | Concern | Required evidence |
 | --- | --- |

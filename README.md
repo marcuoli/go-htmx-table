@@ -238,9 +238,10 @@ Go 1.27 minor-version floor; it does not determine the patch boundary. First-par
 code's `min`/`max` builtins need Go 1.21, while templ requires Go 1.26. No lower
 floor is claimed for other platforms or CGO configurations.
 
-The Go 1.27.5 update is prepared but has not yet been validated. See the
-[JSON assessment](docs/development/json-v2-assessment.md) for the retained API
-and pending compatibility checks.
+The 2026-12-29 Go 1.27.5 qualification passed native Windows amd64/386 tests
+(CGO disabled) and Linux amd64 race tests (CGO enabled), vet, module verification
+and builds. See the [JSON assessment](docs/development/json-v2-assessment.md)
+for the retained API and deferred migration checks.
 
 ## Development
 
